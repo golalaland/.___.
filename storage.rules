@@ -1,0 +1,70 @@
+rules_version = '2';
+
+// Storage layout (see src/lib/services/storage-paths.ts for the exact
+// path builder used by the app, kept in sync with this):
+//
+//   media/{year}/{month}/originals/{mediaId}.{ext}
+//   media/{year}/{month}/optimized/{mediaId}.{ext}
+//   media/{year}/{month}/thumbnails/{mediaId}.{ext}
+//   media/{year}/{month}/posters/{mediaId}.{ext}
+//   site/logo.{ext}
+//   site/favicon.{ext}
+//
+// All processed renditions (optimized/thumbnails/posters) are written
+// only by the Cloud Function pipeline using the Admin SDK, which bypasses
+// these rules — clients only ever write to `originals/`.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Firestore isn't reachable from Storage rules directly in all SDK
+    // versions the same way, so role checks here rely on a custom claim
+    // (role) set on the Auth token by a Cloud Function whenever
+    // users/{uid}.role changes — see functions/src/onUserRoleChange.ts.
+    function hasStaffClaim() {
+      return isSignedIn()
+        && request.auth.token.role in ['admin', 'editor'];
+    }
+
+    function isValidUploadSize() {
+      // 4K photos and short video clips: cap originals at 2GB. Adjust to
+      // taste; Cloud Functions still re-validate server-side.
+      return request.resource.size < 2 * 1024 * 1024 * 1024;
+    }
+
+    function isAllowedContentType() {
+      return request.resource.contentType.matches('image/.*')
+        || request.resource.contentType.matches('video/.*');
+    }
+
+    match /media/{year}/{month}/originals/{fileName} {
+      allow read: if true; // originals may be linked from published items
+      allow create: if hasStaffClaim()
+        && isValidUploadSize()
+        && isAllowedContentType();
+      allow update, delete: if hasStaffClaim();
+    }
+
+    // Processed renditions: publicly readable (they're what the gallery
+    // actually displays), but only ever written by the Admin SDK from
+    // Cloud Functions — never directly by a client.
+    match /media/{year}/{month}/{variant}/{fileName} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /site/{fileName} {
+      allow read: if true;
+      allow write: if hasStaffClaim();
+    }
+
+    // Deny everything else by default.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

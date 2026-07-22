@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+/*
+  RED ROOM design tokens.
+  Palette, type, and signature glow/grain effects live here so every
+  component pulls from the same source rather than hardcoding hex values.
+*/
+
+:root {
+  --rr-bg: #070707;
+  --rr-panel: #101010;
+  --rr-panel-raised: #161616;
+  --rr-accent: #ff003c;
+  --rr-glow: #ff174f;
+  --rr-glow-secondary: #d1002f;
+  --rr-text: #ffffff;
+  --rr-muted: #9f9f9f;
+  --rr-border: rgba(255, 255, 255, 0.08);
+  --rr-border-accent: rgba(255, 0, 60, 0.35);
+}
+
+@theme inline {
+  --color-rr-bg: var(--rr-bg);
+  --color-rr-panel: var(--rr-panel);
+  --color-rr-panel-raised: var(--rr-panel-raised);
+  --color-rr-accent: var(--rr-accent);
+  --color-rr-glow: var(--rr-glow);
+  --color-rr-glow-secondary: var(--rr-glow-secondary);
+  --color-rr-text: var(--rr-text);
+  --color-rr-muted: var(--rr-muted);
+  --color-rr-border: var(--rr-border);
+  --color-rr-border-accent: var(--rr-border-accent);
+
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+}
+
+* {
+  border-color: var(--rr-border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--rr-bg);
+  color: var(--rr-text);
+}
+
+::selection {
+  background: var(--rr-accent);
+  color: #fff;
+}
+
+/* Thin scrollbar matching the exhibition aesthetic */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--rr-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2a2a;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--rr-glow-secondary);
+}
+
+/* ---------- Signature atmosphere effects ---------- */
+
+/* Soft film grain overlay, applied as a fixed full-viewport layer */
+.rr-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Ambient red glow blooms used behind hero and panel accents */
+.rr-glow-orb {
+  pointer-events: none;
+  border-radius: 9999px;
+  filter: blur(90px);
+  background: radial-gradient(
+    circle,
+    var(--rr-glow) 0%,
+    var(--rr-glow-secondary) 45%,
+    transparent 70%
+  );
+}
+
+/* Neon-edge focus ring for interactive elements */
+.rr-focus {
+  outline: none;
+}
+.rr-focus:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--rr-bg),
+    0 0 0 4px var(--rr-accent);
+}
+
+/* Subtle bloom applied on hover to primary CTAs */
+.rr-btn-glow {
+  transition:
+    box-shadow 0.4s ease,
+    transform 0.3s ease;
+  box-shadow: 0 0 0 rgba(255, 23, 79, 0);
+}
+.rr-btn-glow:hover {
+  box-shadow:
+    0 0 24px rgba(255, 23, 79, 0.55),
+    0 0 60px rgba(255, 0, 60, 0.25);
+}
+
+/* Glassmorphism overlay panels (viewer metadata, card hover captions) */
+.rr-glass {
+  background: rgba(16, 16, 16, 0.6);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid var(--rr-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
